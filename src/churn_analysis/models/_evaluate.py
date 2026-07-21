@@ -22,7 +22,7 @@ def evaluate(
         A tuple with the flattened metrics dictionary and the full classification report dictionary.
     """
     report: dict[str, Any] = classification_report(
-        y_true=y_true, y_pred=y_pred, output_dict=True
+        y_true=y_true, y_pred=y_pred, output_dict=True, zero_division=0.0
     )
     report["roc_auc"] = roc_auc_score(y_true=y_true, y_score=y_pred)
 

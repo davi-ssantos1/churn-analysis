@@ -85,10 +85,19 @@ class ModelsPipeline:
             signature = infer_signature(
                 model_input=input_sample, model_output=output_sample
             )
+            y_pred = predict(model_pipeline=model_pipeline, X=self._x_test)
+            flat_metrics, report = evaluate(y_true=self._y_test, y_pred=y_pred)
+            mlflow.log_metrics(metrics=flat_metrics)
+            self._mlflow_log_artifact_json(
+                metrics=report,
+                model_name=best_model_name,
+                smote=apply_smote,
+            )
             mlflow.sklearn.log_model(
                 sk_model=model_pipeline,
                 name="model",
                 registered_model_name=best_model_name,
+                params=best_model_params,
                 signature=signature,
                 input_example=input_sample,
                 skops_trusted_types=[
@@ -98,20 +107,6 @@ class ModelsPipeline:
                     "xgboost.core.Booster",
                     "xgboost.sklearn.XGBClassifier",
                 ],
-            )
-            y_pred = predict(model_pipeline=model_pipeline, X=self._x_test)
-            flat_metrics, report = evaluate(y_true=self._y_test, y_pred=y_pred)
-            self._mlflow_log_artifact_json(
-                metrics=flat_metrics,
-                model_name=best_model_name,
-                full_report=False,
-                smote=apply_smote,
-            )
-            self._mlflow_log_artifact_json(
-                metrics=report,
-                model_name=best_model_name,
-                full_report=True,
-                smote=apply_smote,
             )
 
         return best_model_name, flat_metrics
@@ -161,7 +156,6 @@ class ModelsPipeline:
                     self._mlflow_log_artifact_json(
                         metrics=report,
                         model_name=model_name,
-                        full_report=True,
                         smote=smote,
                     )
                     if flat_metrics["roc_auc"] > best_roc_auc:
@@ -171,15 +165,11 @@ class ModelsPipeline:
         return best_model_name, apply_smote
 
     def _mlflow_log_artifact_json(
-        self, metrics: dict[str, Any], model_name: str, full_report: bool, smote: bool
+        self, metrics: dict[str, Any], model_name: str, smote: bool
     ) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             smote_str = "_SMOTE" if smote else ""
-            file_name = (
-                f"{model_name}_classification_full_report{smote_str}.json"
-                if full_report
-                else f"{model_name}_classification_flat_metrics{smote_str}.json"
-            )
+            file_name = f"{model_name}_classification_full_report{smote_str}.json"
             temp_file_path = os.path.join(temp_dir, file_name)
 
             with open(temp_file_path, "w") as file:
