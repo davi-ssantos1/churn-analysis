@@ -14,6 +14,7 @@ from churn_analysis.feature_eng import get_preprocessor_pipeline
 from churn_analysis.models._evaluate import evaluate
 from churn_analysis.models._optimize import tune_hyperparemeters
 from churn_analysis.models._predict import predict
+from churn_analysis.models._promote import promote_model
 from churn_analysis.models._registry import get_model
 from churn_analysis.models._train import train
 
@@ -93,7 +94,7 @@ class ModelsPipeline:
                 model_name=best_model_name,
                 smote=apply_smote,
             )
-            mlflow.sklearn.log_model(
+            model_info = mlflow.sklearn.log_model(
                 sk_model=model_pipeline,
                 name="model",
                 registered_model_name=best_model_name,
@@ -108,7 +109,17 @@ class ModelsPipeline:
                     "xgboost.sklearn.XGBClassifier",
                 ],
             )
-
+            model_version = model_info.registered_model_version
+            if model_version:
+                client = mlflow.tracking.MlflowClient()
+                for key, value in flat_metrics.items():
+                    client.set_model_version_tag(
+                        name=best_model_name,
+                        version=model_version,
+                        key=key,
+                        value=value,
+                    )
+            promote_model(model_name=best_model_name, version=model_version)
         return best_model_name, flat_metrics
 
     def _get_winner_model(self) -> tuple[str, bool]:
