@@ -9,7 +9,7 @@ import mlflow
 import pandas as pd
 from mlflow.models import infer_signature
 
-from churn_analysis.config import ESTIMATOR_MODELS
+from churn_analysis.config import ESTIMATOR_MODELS, MODEL_NAME_TO_SAVE
 from churn_analysis.feature_eng import get_preprocessor_pipeline
 from churn_analysis.models._evaluate import evaluate
 from churn_analysis.models._optimize import tune_hyperparemeters
@@ -81,12 +81,7 @@ class ModelsPipeline:
                 x_train=self._x_train,
                 y_train=self._y_train,
             )
-            input_sample = self._x_train.head(5)
-            output_sample = predict(model_pipeline=model_pipeline, X=self._x_train)
-            signature = infer_signature(
-                model_input=input_sample, model_output=output_sample
-            )
-            y_pred = predict(model_pipeline=model_pipeline, X=self._x_test)
+            y_pred, _ = predict(model_pipeline=model_pipeline, X=self._x_test)
             flat_metrics, report = evaluate(y_true=self._y_test, y_pred=y_pred)
             mlflow.log_metrics(metrics=flat_metrics)
             self._mlflow_log_artifact_json(
@@ -94,10 +89,15 @@ class ModelsPipeline:
                 model_name=best_model_name,
                 smote=apply_smote,
             )
+            input_sample = self._x_train.head(5)
+            output_sample, _ = predict(model_pipeline=model_pipeline, X=input_sample)
+            signature = infer_signature(
+                model_input=input_sample, model_output=output_sample
+            )
             model_info = mlflow.sklearn.log_model(
                 sk_model=model_pipeline,
                 name="model",
-                registered_model_name=best_model_name,
+                registered_model_name=MODEL_NAME_TO_SAVE,
                 params=best_model_params,
                 signature=signature,
                 input_example=input_sample,
@@ -114,12 +114,12 @@ class ModelsPipeline:
                 client = mlflow.tracking.MlflowClient()
                 for key, value in flat_metrics.items():
                     client.set_model_version_tag(
-                        name=best_model_name,
+                        name=MODEL_NAME_TO_SAVE,
                         version=model_version,
                         key=key,
                         value=value,
                     )
-            promote_model(model_name=best_model_name, version=model_version)
+            promote_model(model_name=MODEL_NAME_TO_SAVE, version=model_version)
         return best_model_name, flat_metrics
 
     def _get_winner_model(self) -> tuple[str, bool]:
@@ -161,7 +161,7 @@ class ModelsPipeline:
                         y_train=self._y_train,
                     )
                     mlflow.log_params(params=model_pipeline.get_params())
-                    y_pred = predict(model_pipeline=model_pipeline, X=self._x_test)
+                    y_pred, _ = predict(model_pipeline=model_pipeline, X=self._x_test)
                     flat_metrics, report = evaluate(y_true=self._y_test, y_pred=y_pred)
                     mlflow.log_metrics(metrics=flat_metrics)
                     self._mlflow_log_artifact_json(

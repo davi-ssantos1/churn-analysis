@@ -1,4 +1,9 @@
-"""Execute churn analysis pipeline."""
+"""Command-line interface for orchestrating the Churn Analysis pipeline."""
+
+import argparse
+from collections.abc import Sequence
+
+import uvicorn
 
 from churn_analysis.config import DB_PATH, DB_TABLE_NAME, RAW_DATA_PATH
 from churn_analysis.etl import extract_transform_load
@@ -6,23 +11,47 @@ from churn_analysis.feature_eng import get_train_test_split
 from churn_analysis.models import ModelsPipeline
 
 
-def main() -> int:
-    """Churn analysis entrypoint.
+def main(argv: Sequence[str] | None = None) -> int:
+    """Command-line interface for orchestrating Churn Analysis pipeline.
+
+    Args:
+        argv: Optional list of command-line arguments (used for testing). Defaults to None.
 
     Returns:
-        The integer value that will be consumed by SystemExit.
+        0 in case of successful execution.
     """
-    extract_transform_load(
-        db_path=DB_PATH, db_table_name=DB_TABLE_NAME, raw_data_path=RAW_DATA_PATH
+    parser = argparse.ArgumentParser(
+        prog="Churn Analysis Pipeline", description="Churn Analysis CLI."
+    )
+    parser.add_argument(
+        "--pipeline",
+        type=str,
+        required=True,
+        choices=["etl", "models", "backend"],
+        help="Select the pipeline to be executed.",
     )
 
-    x_train, x_test, y_train, y_test = get_train_test_split()
+    args = parser.parse_args(args=argv)
 
-    models_pipeline = ModelsPipeline(
-        x_train=x_train, x_test=x_test, y_train=y_train, y_test=y_test
-    )
-    best_model_name, flatted_metrics = models_pipeline.run()
-    print(f"Model name: {best_model_name}\nFlatted metrics: {flatted_metrics}")
+    match args.pipeline:
+        case "etl":
+            extract_transform_load(
+                db_path=DB_PATH,
+                db_table_name=DB_TABLE_NAME,
+                raw_data_path=RAW_DATA_PATH,
+            )
+            print("ETL phase was executed successfully.")
+        case "models":
+            x_train, x_test, y_train, y_test = get_train_test_split()
+            models_pipeline = ModelsPipeline(
+                x_train=x_train, x_test=x_test, y_train=y_train, y_test=y_test
+            )
+            best_model_name, flatted_metrics = models_pipeline.run()
+            print(
+                f"Winner Model: {best_model_name}\nFlatted Metrics: {flatted_metrics}"
+            )
+        case "backend":
+            uvicorn.run("churn_analysis.backend.main:app", host="0.0.0.0", port=8000)
     return 0
 
 

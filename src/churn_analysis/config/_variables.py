@@ -38,4 +38,5 @@ ESTIMATOR_MODELS: dict[Literal["Tree_models", "Linear_distance_models"], list[st
     "Tree_models": ["xgboost", "random_forest"],
     "Linear_distance_models": ["logistic_regression", "k_neighbors"],
 }
+MODEL_NAME_TO_SAVE = "churn_prediction_model"
 RANDOM_STATE = 123
