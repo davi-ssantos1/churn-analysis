@@ -24,7 +24,7 @@ class ChurnAnalysisRequest(BaseModel):
     paper_less_billing: bool
     payment_method: str
     monthly_charges: float
-    total_charges: float | None
+    total_charges: float
 
 
 class ChurnAnalysisResponse(BaseModel):
