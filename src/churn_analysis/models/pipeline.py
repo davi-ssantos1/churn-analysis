@@ -123,6 +123,11 @@ class ModelsPipeline:
         return best_model_name, flat_metrics
 
     def _get_winner_model(self) -> tuple[str, bool]:
+        """Select the candidate model with the highest ROC AUC.
+
+        Returns:
+            The selected model name and whether SMOTE was applied.
+        """
         mlflow.set_experiment(experiment_name="Churn_analysis_Get_winner_model")
         best_model_name = " "
         apply_smote: bool
@@ -178,6 +183,13 @@ class ModelsPipeline:
     def _mlflow_log_artifact_json(
         self, metrics: dict[str, Any], model_name: str, smote: bool
     ) -> None:
+        """Log the classification report as a temporary JSON artifact.
+
+        Args:
+            metrics: Classification report to serialize.
+            model_name: Name of the model used to build the report artifact.
+            smote: Whether SMOTE was applied to the model.
+        """
         with tempfile.TemporaryDirectory() as temp_dir:
             smote_str = "_SMOTE" if smote else ""
             file_name = f"{model_name}_classification_full_report{smote_str}.json"

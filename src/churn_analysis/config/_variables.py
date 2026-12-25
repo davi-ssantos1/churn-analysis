@@ -1,3 +1,5 @@
+"""Configuration constants for data paths, schemas, and model selection."""
+
 from collections.abc import Hashable, Mapping
 from pathlib import Path
 from types import MappingProxyType

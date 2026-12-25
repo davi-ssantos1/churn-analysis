@@ -36,6 +36,17 @@ class CustomerRecord(BaseModel):
     @field_validator("senior_citizen", mode="before")
     @classmethod
     def _transform_0_1_to_true_false(cls, value: bool | int) -> bool:
+        """Convert 0 and 1 to booleans, preserving boolean inputs.
+
+        Args:
+            value: Value from the raw customer record.
+
+        Returns:
+            The corresponding boolean value.
+
+        Raises:
+            ValueError: If value is not 0 or 1.
+        """
         if isinstance(value, bool):
             return value
 
@@ -56,6 +67,18 @@ class CustomerRecord(BaseModel):
     )
     @classmethod
     def _transform_yes_no_to_true_false(cls, value: str | bool) -> bool:
+        """Convert yes/no strings or booleans to boolean values.
+
+        Args:
+            value: Value from the raw customer record.
+
+        Returns:
+            The corresponding boolean value.
+
+        Raises:
+            ValueError: If a string is not yes or no.
+            TypeError: If value is not a string or boolean.
+        """
         if isinstance(value, bool):
             return value
 
@@ -82,6 +105,18 @@ class CustomerRecord(BaseModel):
     def _transform_yes_no_notinternetservice_to_true_false(
         cls, value: str | bool
     ) -> bool:
+        """Convert supported service values to booleans.
+
+        Args:
+            value: Service value from the raw customer record.
+
+        Returns:
+            True for yes, or False for no and no internet service.
+
+        Raises:
+            ValueError: If a string is not a supported service value.
+            TypeError: If value is not a string or boolean.
+        """
         if isinstance(value, bool):
             return value
 
@@ -100,6 +135,18 @@ class CustomerRecord(BaseModel):
     @field_validator("total_charges", mode="before")
     @classmethod
     def _transform_empty_values_to_none(cls, value: str | float | None) -> float | None:
+        """Convert empty strings to None and numeric strings to floats.
+
+        Args:
+            value: Total charges value from the raw customer record.
+
+        Returns:
+            A float value or None for an empty value.
+
+        Raises:
+            ValueError: If a non-empty string cannot be converted to a float.
+            TypeError: If value is not a string, float, or None.
+        """
         if value is None or isinstance(value, float):
             return value
 

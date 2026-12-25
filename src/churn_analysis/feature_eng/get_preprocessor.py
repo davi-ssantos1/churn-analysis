@@ -15,6 +15,14 @@ CORRELATION_THRESHOLD = 0.8
 def _get_numeric_cols_to_drop(
     dataframe: pd.DataFrame,
 ) -> list[str]:
+    """Return numeric columns whose correlation exceeds the threshold.
+
+    Args:
+        dataframe: Dataset used to calculate correlations between numeric columns.
+
+    Returns:
+        Names of numeric columns to exclude from preprocessing.
+    """
     cols = dataframe.select_dtypes(include="number").columns
     corr = dataframe[cols].corr(method="pearson").abs().round(2)
     mask = np.triu(np.ones_like(corr, dtype=bool), k=1)

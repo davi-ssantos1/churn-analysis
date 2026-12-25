@@ -33,6 +33,14 @@ def tune_hyperparemeters(
     """
 
     def objective(trial: optuna.Trial) -> float:
+        """Evaluate a hyperparameter trial using stratified cross-validation.
+
+        Args:
+            trial: Optuna trial used to suggest model parameters.
+
+        Returns:
+            Mean ROC AUC score across the cross-validation folds.
+        """
         match model_name:
             case "xgboost":
                 params = {
