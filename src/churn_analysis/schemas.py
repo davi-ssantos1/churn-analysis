@@ -1,30 +1,37 @@
 """Pydantic schemas for the churn prediction API."""
 
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 
 class ChurnAnalysisRequest(BaseModel):
     """Request schema containing customer features for churn prediction."""
 
-    gender: str
+    gender: Literal["Male", "Female"]
     senior_citizen: bool
     partner: bool
     dependents: bool
-    tenure: float
+    tenure: float = Field(ge=0, le=100)
     phone_service: bool
-    multiple_lines: str
-    internet_services: str
+    multiple_lines: Literal["No phone service", "No", "Yes"]
+    internet_services: Literal["DSL", "Fiber optic", "No"]
     online_security: bool
     online_backup: bool
     device_protection: bool
     tech_support: bool
     streaming_tv: bool
     streaming_movies: bool
-    contract: str
+    contract: Literal["Month-to-month", "One year", "Two year"]
     paper_less_billing: bool
-    payment_method: str
-    monthly_charges: float
-    total_charges: float
+    payment_method: Literal[
+        "Electronic check",
+        "Mailed check",
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+    ]
+    monthly_charges: float = Field(ge=0, le=200)
+    total_charges: float = Field(ge=0, le=15000)
 
 
 class ChurnAnalysisResponse(BaseModel):

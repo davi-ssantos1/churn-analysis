@@ -8,7 +8,7 @@ Scikit-Learn/Imblearn feature engineering, Optuna hyperparameter tuning, and Mlf
 1. **Clone the repository:**
 ```bash
 git clone [https://github.com/davi-ssantos1/churn-analysis.git](https://github.com/davi-ssantos1/churn-analysis.git)
-cd churn_analysis
+cd churn-analysis
 ```
 
 2. **Set up the environment (via poetry):**
@@ -30,13 +30,22 @@ nbstripout --install
 Download the raw CSV from the [Kaglle Dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
 Extract the file and save it exactly as `Telco-Customer-Churn.csv` inside the `data/raw_data/` directory.
 
-5. **Run the ML Pipeline:**
+5. **Prepare the model:**
 ```bash
-python -m churn_analysis
+poetry run python -m churn_analysis --pipeline etl
+poetry run python -m churn_analysis --pipeline models
 ```
 
-6. **View the Model Registry:**
-Once the pipeline finishes, launch the tracking server to view the evaluation metrics and tuned models:
+6. **Run the application** (in separate terminals):
 ```bash
-mlflow ui
+poetry run python -m churn_analysis --pipeline backend
+```
+```bash
+poetry run streamlit run src/churn_analysis/frontend/app.py
+```
+
+7. **View the Model Registry:**
+Once model training finishes, launch the tracking server to view the evaluation metrics and tuned models:
+```bash
+poetry run mlflow ui
 ```

@@ -5,8 +5,8 @@ from typing import Any
 import pandas as pd
 from fastapi import APIRouter, Request
 
-from churn_analysis.backend._schemas import ChurnAnalysisRequest, ChurnAnalysisResponse
 from churn_analysis.models._predict import predict
+from churn_analysis.schemas import ChurnAnalysisRequest, ChurnAnalysisResponse
 
 router = APIRouter(prefix="/v1/customers")
 

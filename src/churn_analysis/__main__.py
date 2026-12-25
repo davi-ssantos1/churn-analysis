@@ -51,7 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"Winner Model: {best_model_name}\nFlatted Metrics: {flatted_metrics}"
             )
         case "backend":
-            uvicorn.run("churn_analysis.backend.main:app", host="0.0.0.0", port=8000)
+            uvicorn.run("churn_analysis.backend.main:app", host="localhost", port=8000)
     return 0
 
 
