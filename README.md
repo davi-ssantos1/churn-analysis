@@ -20,7 +20,7 @@ sends customer data to the API and displays the predicted churn and its probabil
 
 1. **Clone the repository:**
 ```bash
-git clone [https://github.com/davi-ssantos1/churn-analysis.git](https://github.com/davi-ssantos1/churn-analysis.git)
+git clone https://github.com/davi-ssantos1/churn-analysis.git
 cd churn-analysis
 ```
 
