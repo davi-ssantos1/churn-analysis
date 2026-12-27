@@ -41,7 +41,7 @@ poetry run python -m churn_analysis --pipeline models
 poetry run python -m churn_analysis --pipeline backend
 ```
 ```bash
-poetry run streamlit run src/churn_analysis/frontend/app.py
+poetry run python -m churn_analysis --pipeline frontend
 ```
 
 7. **View the Model Registry:**

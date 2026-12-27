@@ -1,7 +1,10 @@
 """Command-line interface for orchestrating the Churn Analysis pipeline."""
 
 import argparse
+import subprocess
+import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import uvicorn
 
@@ -27,7 +30,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--pipeline",
         type=str,
         required=True,
-        choices=["etl", "models", "backend"],
+        choices=["etl", "models", "backend", "frontend"],
         help="Select the pipeline to be executed.",
     )
 
@@ -52,6 +55,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         case "backend":
             uvicorn.run("churn_analysis.backend.main:app", host="localhost", port=8000)
+        case "frontend":
+            app_path = Path(__file__).resolve().parent / "frontend" / "app.py"
+            subprocess.run(
+                [sys.executable, "-m", "streamlit", "run", str(app_path)],
+                check=True,
+            )
     return 0
 
 
