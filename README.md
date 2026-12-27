@@ -12,22 +12,9 @@ warehouse, selects and tunes a model, evaluates it, and tracks and registers the
 The FastAPI backend loads the Production model from MLflow at startup, while the Streamlit frontend
 sends customer data to the API and displays the predicted churn and its probability.
 
-```mermaid
-flowchart TD
-    subgraph Preparation["Data preparation and model training"]
-        CSV["Source CSV"] --> ETL["ETL: validate, clean, and load"]
-        ETL --> SQLite["SQLite data warehouse"]
-        SQLite --> Training["Split data, select, tune, and evaluate model"]
-        Training --> MLflow["MLflow: track runs and register model"]
-        MLflow --> Production["Promoted Production model"]
-    end
-
-    subgraph Prediction["Churn prediction"]
-        Frontend["Streamlit frontend"] -->|"Customer data"| API["FastAPI backend"]
-        Production -->|"Loaded at startup"| API
-        API -->|"Churn prediction and probability"| Frontend
-    end
-```
+<a href="docs/images/project-workflow.png">
+  <img src="docs/images/project-workflow.png" alt="Project workflow: data preparation, model training, and churn prediction" width="350">
+</a>
 
 # Getting Started
 
