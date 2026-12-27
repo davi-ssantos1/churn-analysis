@@ -16,7 +16,7 @@ with st.form(key="Churn Prediction Form"):
     col1, col2, col3 = st.columns(spec=3)
 
     with col1:
-        st.write("Demografic Features")
+        st.write("Demographic Features")
         st.selectbox(label="Gender", options=["Male", "Female"], key="gender")
         st.checkbox(label="Senior Citizen", key="senior_citizen")
         st.checkbox(label="Partner", key="partner")
@@ -59,7 +59,7 @@ with st.form(key="Churn Prediction Form"):
             ],
             key="payment_method",
         )
-        st.checkbox(label="Paper Less Billing", key="paper_less_billing")
+        st.checkbox(label="Paperless Billing", key="paper_less_billing")
         st.slider(label="Tenure", min_value=0, max_value=100, key="tenure")
         st.slider(
             label="Monthly Charges",
@@ -97,11 +97,14 @@ if submit_button:
         st.error(f"Could not connect to the prediction API: {error}")
     else:
         st.subheader("Prediction Results")
-        st.metric(
-            label="Predicted churn",
-            value="Yes" if prediction["churn"] else "No",
-        )
-        st.metric(
-            label="Churn probability",
-            value=f"{prediction['probability']:.1%}",
-        )
+        result_col1, result_col2 = st.columns(2)
+        with result_col1:
+            st.metric(
+                label="Predicted churn",
+                value="Yes" if prediction["churn"] else "No",
+            )
+        with result_col2:
+            st.metric(
+                label="Churn probability",
+                value=f"{prediction['probability']:.1%}",
+            )
