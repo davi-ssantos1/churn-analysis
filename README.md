@@ -3,6 +3,32 @@
 An end-to-end MLOps pipeline for customer churn prediction. This project automates data extraction,
 Scikit-Learn/Imblearn feature engineering, Optuna hyperparameter tuning, and Mlflow model tracking.
 
+# Architecture and Workflow
+
+The project has two connected workflows: an offline pipeline that prepares data and trains a model,
+and an application workflow that uses the promoted model to predict customer churn. The ETL step
+validates and cleans the source CSV before storing it in a SQLite warehouse. Training reads that
+warehouse, selects and tunes a model, evaluates it, and tracks and registers the result in MLflow.
+The FastAPI backend loads the Production model from MLflow at startup, while the Streamlit frontend
+sends customer data to the API and displays the predicted churn and its probability.
+
+```mermaid
+flowchart TD
+    subgraph Preparation["Data preparation and model training"]
+        CSV["Source CSV"] --> ETL["ETL: validate, clean, and load"]
+        ETL --> SQLite["SQLite data warehouse"]
+        SQLite --> Training["Split data, select, tune, and evaluate model"]
+        Training --> MLflow["MLflow: track runs and register model"]
+        MLflow --> Production["Promoted Production model"]
+    end
+
+    subgraph Prediction["Churn prediction"]
+        Frontend["Streamlit frontend"] -->|"Customer data"| API["FastAPI backend"]
+        Production -->|"Loaded at startup"| API
+        API -->|"Churn prediction and probability"| Frontend
+    end
+```
+
 # Getting Started
 
 1. **Clone the repository:**
